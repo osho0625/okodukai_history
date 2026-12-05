@@ -925,4 +925,15 @@
  {"id":"342d2d26-68f4-49aa-990e-566b27c7f0f6","child_id":"c5d1a954-34aa-45f0-8194-d06a9e4e2175","chore_name":"食洗器","points":3,"created_at":"2026-12-04T13:30:41.70214+00:00","status":"approved"}, 
  {"id":"0cee56e8-74a9-4d93-b10e-69b374ecbef6","child_id":"c5d1a954-34aa-45f0-8194-d06a9e4e2175","chore_name":"料理","points":10,"created_at":"2026-12-04T13:30:42.289512+00:00","status":"approved"}, 
  {"id":"d04f4942-a132-4304-93a3-55c09c5cc0a7","child_id":"e7c3efd0-5c01-4276-840c-3d506a7d16ec","chore_name":"米洗い","points":1,"created_at":"2026-12-04T13:30:42.64079+00:00","status":"approved"}, 
- {"id":"0340d571-39f2-4537-8d60-9496f76ce587","child_id":"012ad76b-7dfb-4a32-9e39-8cdf7c50972d","chore_name":"ゴミ捨て","points":3,"created_at":"2026-12-04T12:34:05.339136+00:00","status":"approved"}]
+ {"id":"0340d571-39f2-4537-8d60-9496f76ce587","child_id":"012ad76b-7dfb-4a32-9e39-8cdf7c50972d","chore_name":"ゴミ捨て","points":3,"created_at":"2026-12-04T12:34:05.339136+00:00","status":"approved"}, 
+ {"id":"ce3aed13-f2be-436f-9da2-cbce837529cb","child_id":"012ad76b-7dfb-4a32-9e39-8cdf7c50972d","chore_name":"ゴミ捨て","points":3,"created_at":"2026-12-05T03:21:05.160428+00:00","status":"approved"}, 
+ {"id":"bc1d1ff0-4786-4102-b02e-14db61c898d5","child_id":"012ad76b-7dfb-4a32-9e39-8cdf7c50972d","chore_name":"生ごみ","points":1,"created_at":"2026-12-05T03:21:11.348683+00:00","status":"approved"}, 
+ {"id":"a2ffda63-3bad-4c36-b5b0-4f01a1be9f79","child_id":"012ad76b-7dfb-4a32-9e39-8cdf7c50972d","chore_name":"洗濯機回し","points":1,"created_at":"2026-12-05T03:27:07.208663+00:00","status":"approved"}, 
+ {"id":"46c2ca78-970d-4a4b-a27e-9cd89281833c","child_id":"012ad76b-7dfb-4a32-9e39-8cdf7c50972d","chore_name":"その他","points":2,"created_at":"2026-12-05T04:04:05.086752+00:00","status":"approved"}, 
+ {"id":"4d80a24a-260f-4020-87ce-297c117b9a0b","child_id":"75268156-44ff-4dbb-b6bc-b483652f7e5a","chore_name":"タオル畳み","points":5,"created_at":"2026-12-05T03:20:37.548839+00:00","status":"approved"}, 
+ {"id":"0df4d7ea-f034-405f-800c-996da020ee05","child_id":"012ad76b-7dfb-4a32-9e39-8cdf7c50972d","chore_name":"タオル畳み","points":5,"created_at":"2026-12-05T10:50:14.250364+00:00","status":"approved"}, 
+ {"id":"90b726df-be68-4f31-8fba-acee5568752c","child_id":"75268156-44ff-4dbb-b6bc-b483652f7e5a","chore_name":"その他","points":5,"created_at":"2026-12-05T10:50:34.69373+00:00","status":"approved"}, 
+ {"id":"36daf907-fc52-44e4-b8b6-e1dfc4c31b6d","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","chore_name":"食洗器回し","points":3,"created_at":"2026-12-05T13:00:30.719046+00:00","status":"approved"}, 
+ {"id":"a7503c80-2b41-4864-9641-b5add57d82c1","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","chore_name":"洗濯機","points":9,"created_at":"2026-12-05T13:00:31.621362+00:00","status":"approved"}, 
+ {"id":"f33fb877-bce4-48c7-a71b-3a234d8e9abc","child_id":"c5d1a954-34aa-45f0-8194-d06a9e4e2175","chore_name":"料理","points":10,"created_at":"2026-12-05T13:00:32.929818+00:00","status":"approved"}, 
+ {"id":"43514d1a-395b-4764-9790-f798bde132e1","child_id":"e7c3efd0-5c01-4276-840c-3d506a7d16ec","chore_name":"米洗い","points":1,"created_at":"2026-12-05T13:00:33.861543+00:00","status":"approved"}]
