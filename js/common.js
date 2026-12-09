@@ -309,3 +309,95 @@ document.addEventListener('DOMContentLoaded', async function() {
       : 'pages/nurse-call.html';
   }
 });
+
+// ============================================================
+// 自動ポイント付与の付与漏れ検出（確認専用・DBは変更しない）
+// scripts/auto-chore-points.js と同じ判定（everyNDays / 日付ごとの付与済み判定）。
+// 管理者ページの補填と、子供ページの付与漏れ確認で共用する。
+// ============================================================
+function acDayOfYear(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86400000);
+}
+function acShiftDate(s, days) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+function acJstDateOf(iso) {
+  return new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
+}
+function acCumulativeAllowance(totalPts) {
+  let total = 0;
+  for (let pt = 1; pt <= totalPts; pt++) {
+    const sheetPt = ((pt - 1) % 400) + 1;
+    if (sheetPt % 20 === 0) total += getAllowanceForMilestone(sheetPt);
+  }
+  return total;
+}
+// 1000行制限を避けてページングで全件取得
+async function acFetchAll(buildQuery) {
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await buildQuery().range(from, from + 999);
+    if (error) throw new Error(error.message);
+    rows.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return rows;
+}
+
+// 付与漏れ（未付与の日）を検出する。
+// 開始日はルールごとに「自動付与(source='auto')が最初に付与された日」。
+// 自動付与の記録がまだ無いルールは、同じ子供・同じお手伝い名の最初の記録の日で代用する。
+// 終了日は実行日の前日。opts: { onlyChild, onlyChore, fromOverride }
+async function findMissingAutoChorePoints(opts) {
+  opts = opts || {};
+  const to = acShiftDate(getTodayJST(), -1);
+  const skippedRules = [];
+
+  const { data: gs } = await client.from('game_settings').select('auto_chore_config').eq('id', 1).maybeSingle();
+  const cfg = gs && gs.auto_chore_config;
+  if (!cfg || !Array.isArray(cfg.rules) || !cfg.rules.length) throw new Error('保存済みの付与ルールがありません');
+  const hour = typeof cfg.hour === 'number' ? cfg.hour : 7;
+
+  const { data: children } = await client.from('children').select('id,name,balance');
+  const items = [];
+  const cache = new Map();
+  for (const rule of cfg.rules) {
+    if (opts.onlyChild && rule.childName !== opts.onlyChild) continue;
+    if (opts.onlyChore && rule.choreName !== opts.onlyChore) continue;
+    const child = (children || []).find(c => c.name === rule.childName);
+    if (!child) continue;
+    if (!cache.has(child.id)) {
+      let rows;
+      try {
+        rows = await acFetchAll(() => client.from('chore_points').select('chore_name,created_at,source')
+          .eq('child_id', child.id).order('created_at'));
+      } catch (e) { // source列が無い環境
+        rows = await acFetchAll(() => client.from('chore_points').select('chore_name,created_at')
+          .eq('child_id', child.id).order('created_at'));
+      }
+      const set = new Set();
+      const firstAuto = new Map(); // お手伝い名 -> 自動付与の最初の日
+      const firstAny = new Map();  // お手伝い名 -> 最初の記録の日
+      rows.forEach(r => {
+        const d = acJstDateOf(r.created_at);
+        set.add(r.chore_name + '|' + d);
+        if (!firstAny.has(r.chore_name) || d < firstAny.get(r.chore_name)) firstAny.set(r.chore_name, d);
+        if (r.source === 'auto' && (!firstAuto.has(r.chore_name) || d < firstAuto.get(r.chore_name))) firstAuto.set(r.chore_name, d);
+      });
+      cache.set(child.id, { set, firstAuto, firstAny });
+    }
+    const { set: existing, firstAuto, firstAny } = cache.get(child.id);
+    let from = firstAuto.get(rule.choreName) || firstAny.get(rule.choreName);
+    if (!from) { skippedRules.push(`${rule.childName} ${rule.choreName}（付与記録なし）`); continue; }
+    if (opts.fromOverride && opts.fromOverride > from) from = opts.fromOverride;
+    for (let d = from; d <= to; d = acShiftDate(d, 1)) {
+      if (acDayOfYear(d) % (rule.everyNDays || 1) !== 0) continue;
+      if (existing.has(rule.choreName + '|' + d)) continue;
+      items.push({ date: d, child, choreName: rule.choreName, points: rule.points });
+    }
+  }
+  items.sort((a, b) => a.date.localeCompare(b.date));
+  return { items, skippedRules, to, hour, children: children || [] };
+}

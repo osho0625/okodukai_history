@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'okozukai-v361';
+const CACHE_NAME = 'okozukai-v362';
 const ASSETS = [
   './',
   './index.html',

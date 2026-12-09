@@ -341,6 +341,18 @@ h2 { margin-bottom: 12px; color: #333; }
   </div>
 </div>
 
+<!-- 自動付与の付与漏れ確認（確認のみ・実行不可） -->
+<div id="missingWrap" style="max-width:480px; margin-bottom:16px; background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.08); overflow:hidden;">
+  <div onclick="toggleAccordion('missingBody', this)" style="padding:14px 16px; cursor:pointer; display:flex; align-items:center; gap:8px; font-weight:600; color:#555; user-select:none;">
+    <span class="acc-arrow">▶</span> 🔍 自動ポイントの付与漏れ確認
+  </div>
+  <div id="missingBody" style="display:none; padding:0 16px 16px;">
+    <div style="font-size:0.8em; color:#999; margin-bottom:8px;">自動で付くはずのポイントが付いていない日がないか確認します（確認だけで、ポイントは追加されません）。</div>
+    <button id="btnCheckMissing" onclick="checkMissingAutoPoints()" style="width:100%;padding:12px;border:none;border-radius:8px;background:#5c6bc0;color:#fff;font-size:1em;font-weight:600;cursor:pointer;">確認する</button>
+    <div id="missingResult" style="margin-top:10px; font-size:0.85em; color:#333; white-space:pre-wrap;"></div>
+  </div>
+</div>
+
 <div style="max-width:480px; margin-bottom:20px; background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.08); overflow:hidden;">
   <div onclick="toggleAccordion('historyBody', this)" style="padding:14px 16px; cursor:pointer; display:flex; align-items:center; gap:8px; font-weight:600; color:#555; user-select:none;">
     <span class="acc-arrow">▶</span> 📋 履歴
@@ -480,6 +492,33 @@ async function doChildTx(type) {
   msg.textContent = '\u2713 ' + amount.toLocaleString() + '円 ' + action;
   msg.style.display = 'block';
   setTimeout(() => msg.style.display = 'none', 2000);
+}
+
+// 自動ポイントの付与漏れを確認する（読み取りのみ。付与・補填は管理者ページで行う）
+async function checkMissingAutoPoints() {
+  const btn = document.getElementById('btnCheckMissing');
+  const out = document.getElementById('missingResult');
+  btn.disabled = true;
+  out.textContent = '確認中...';
+  try {
+    const r = await findMissingAutoChorePoints({ onlyChild: child.name });
+    if (!r.items.length) {
+      out.textContent = '✅ 付与漏れはありません（〜' + r.to + '）';
+    } else {
+      const total = r.items.reduce((s, it) => s + it.points, 0);
+      let text = '⚠️ 付与漏れが ' + r.items.length + '件（合計 ' + total + 'pt）あります\n';
+      r.items.forEach(it => {
+        const [, m, d] = it.date.split('-');
+        text += parseInt(m) + '/' + parseInt(d) + ' ' + it.choreName + ' +' + it.points + 'pt\n';
+      });
+      text += '\n補填は管理者ページから行います。';
+      out.textContent = text;
+    }
+  } catch (e) {
+    out.textContent = '確認に失敗しました: ' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function toggleAccordion(bodyId, headerEl) {
@@ -703,6 +742,7 @@ async function load() {
 
   // 返済用アカウント判定（「〇〇が返すお金」パターン）
   const isRepayment = child.name.endsWith('が返すお金');
+  if (isRepayment) { const mw = document.getElementById('missingWrap'); if (mw) mw.style.display = 'none'; }
 
   // 完了枚数アイコン（返済用以外）
   if (!isRepayment) {
