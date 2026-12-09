@@ -36,6 +36,15 @@ h1 { margin-bottom: 24px; color: #333; }
 <h1>&#x1F4CB; リリースノート</h1>
 
 <div class="release">
+  <div><span class="ver">v2.57.0</span><span class="date">2026/12/09</span></div>
+  <ul>
+    <li><span class="tag tag-fix">fix</span> 自動ポイント付与: cron遅延・欠落で取りこぼした前日分を、次回実行時に自動で補填（日付ごとに付与済み判定、二重付与なし）</li>
+    <li><span class="tag tag-feat">feat</span> 管理者ページに「🔁 付与漏れの補填」追加（各ルールの最初の付与日〜前日を確認/実行、ご褒美入金・チケット発行も差分で付与）</li>
+    <li><span class="tag tag-feat">feat</span> 自動付与のポイントに source='auto' を記録（sql/alter_chore_points_source.sql を実行すると有効、未実行でも動作）</li>
+    <li><span class="tag tag-infra">infra</span> auto-chore-points ワークフローに手動補填用の入力（backfill_from/to/child/chore）追加</li>
+  </ul>
+</div>
+<div class="release">
   <div><span class="ver">v2.56.0</span><span class="date">2026/11/09</span></div>
   <ul>
     <li><span class="tag tag-feat">feat</span> 🔘 IoTボタン機能追加（物理ボタン/NFC/ショートカットからお手伝いポイント申請、承認制、デバイスはtokenのみ保持）</li>
