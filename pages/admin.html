@@ -257,6 +257,27 @@ h2 .toggle.open { transform: rotate(90deg); }
     </div>
     <button class="btn-add" onclick="saveAutoChoreConfig()" style="width:100%; margin-top:14px;">設定を保存</button>
     <div class="msg" id="autoChoreMsg">&#x2713; 保存しました</div>
+
+    <div style="border-top:1px solid #eee; padding-top:12px; margin-top:16px;">
+      <div style="font-weight:600; margin-bottom:4px;">&#x1F501; 付与漏れの補填</div>
+      <div style="font-size:0.8em; color:#999; margin-bottom:8px;">
+        ルールごとに、そのお手伝いの最初の付与記録の日から前日までを調べ、現在の付与ルール（周期）に従って未付与の日を補填します（付与済みの日は対象外）。
+        ポイントは該当日の付与時刻で記録し、ご褒美入金・チケット発行も実行します。
+      </div>
+      <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px; flex-wrap:wrap;">
+        <span style="font-size:0.85em; color:#666;">開始日（任意・空欄で最初の付与日から）</span>
+        <input type="date" id="acBfFrom" style="padding:8px; border:1px solid #ddd; border-radius:6px; font-size:0.85em;">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+        <select id="acBfChild" style="padding:8px; border:1px solid #ddd; border-radius:6px; font-size:0.85em;"></select>
+        <select id="acBfChore" style="padding:8px; border:1px solid #ddd; border-radius:6px; font-size:0.85em;"></select>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-add" onclick="previewAutoChoreBackfill()" style="flex:1;">確認（実行しない）</button>
+        <button class="btn-add" id="acBfRunBtn" onclick="runAutoChoreBackfill()" style="flex:1; background:#e67e22;">補填を実行</button>
+      </div>
+      <pre id="acBfResult" style="white-space:pre-wrap; font-size:0.8em; margin-top:8px; color:#333; background:#fafafa; border-radius:6px; padding:8px; display:none;"></pre>
+    </div>
   </div>
 </div>
 
@@ -1419,6 +1440,7 @@ async function loadAutoChoreConfig() {
   });
 
   renderAutoChoreRules();
+  initAutoChoreBackfillForm();
 }
 
 function renderAutoChoreRules() {
@@ -1480,6 +1502,210 @@ async function saveAutoChoreConfig() {
   const msg = document.getElementById('autoChoreMsg');
   msg.style.display = 'block';
   setTimeout(() => msg.style.display = 'none', 2000);
+}
+
+// --- 自動ポイント付与の補填 ---
+// scripts/auto-chore-points.js と同じ判定（everyNDays / 日付ごとの付与済み判定 / 差分方式のご褒美・チケット）
+function acDayOfYear(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 86400000);
+}
+function acShiftDate(s, days) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+function acJstDateOf(iso) {
+  return new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
+}
+function acCumulativeAllowance(totalPts) {
+  let total = 0;
+  for (let pt = 1; pt <= totalPts; pt++) {
+    const sheetPt = ((pt - 1) % 400) + 1;
+    if (sheetPt % 20 === 0) total += getAllowanceForMilestone(sheetPt);
+  }
+  return total;
+}
+// 1000行制限を避けてページングで全件取得
+async function acFetchAll(buildQuery) {
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await buildQuery().range(from, from + 999);
+    if (error) throw new Error(error.message);
+    rows.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return rows;
+}
+
+function initAutoChoreBackfillForm() {
+  const childSel = document.getElementById('acBfChild');
+  const choreSel = document.getElementById('acBfChore');
+  if (!childSel || !choreSel || !autoChoreConfig) return;
+  childSel.innerHTML = '<option value="">全員</option>';
+  [...new Set(autoChoreConfig.rules.map(r => r.childName))].forEach(n => {
+    childSel.innerHTML += `<option value="${escHtmlAC(n)}">${escHtmlAC(n)}</option>`;
+  });
+  choreSel.innerHTML = '<option value="">全ルール</option>';
+  [...new Set(autoChoreConfig.rules.map(r => r.choreName))].forEach(n => {
+    choreSel.innerHTML += `<option value="${escHtmlAC(n)}">${escHtmlAC(n)}</option>`;
+  });
+  document.getElementById('acBfFrom').max = acShiftDate(getTodayJST(), -1);
+}
+
+// 補填計画を作成（DBは変更しない）
+async function planAutoChoreBackfill() {
+  const fromOverride = document.getElementById('acBfFrom').value;
+  const onlyChild = document.getElementById('acBfChild').value;
+  const onlyChore = document.getElementById('acBfChore').value;
+  const to = acShiftDate(getTodayJST(), -1); // 実行日の前日まで
+  const skippedRules = [];
+
+  // 保存済みの最新ルールを使用（未保存の編集内容は使わない）
+  const { data: gs } = await client.from('game_settings').select('auto_chore_config').eq('id', 1).maybeSingle();
+  const cfg = gs && gs.auto_chore_config;
+  if (!cfg || !Array.isArray(cfg.rules) || !cfg.rules.length) throw new Error('保存済みの付与ルールがありません');
+  const hour = typeof cfg.hour === 'number' ? cfg.hour : 7;
+
+  const { data: children } = await client.from('children').select('id,name,balance');
+  const items = [];
+  const existingByChild = new Map();
+  for (const rule of cfg.rules) {
+    if (onlyChild && rule.childName !== onlyChild) continue;
+    if (onlyChore && rule.choreName !== onlyChore) continue;
+    const child = (children || []).find(c => c.name === rule.childName);
+    if (!child) continue;
+    if (!existingByChild.has(child.id)) {
+      const rows = await acFetchAll(() => client.from('chore_points').select('chore_name,created_at')
+        .eq('child_id', child.id).order('created_at'));
+      const set = new Set();
+      const firstDate = new Map(); // お手伝い名 -> 最初の付与日(JST)
+      rows.forEach(r => {
+        const d = acJstDateOf(r.created_at);
+        set.add(r.chore_name + '|' + d);
+        if (!firstDate.has(r.chore_name) || d < firstDate.get(r.chore_name)) firstDate.set(r.chore_name, d);
+      });
+      existingByChild.set(child.id, { set, firstDate });
+    }
+    const { set: existing, firstDate } = existingByChild.get(child.id);
+    let from = firstDate.get(rule.choreName);
+    if (!from) { skippedRules.push(`${rule.childName} ${rule.choreName}（付与記録なし）`); continue; }
+    if (fromOverride && fromOverride > from) from = fromOverride;
+    for (let d = from; d <= to; d = acShiftDate(d, 1)) {
+      if (acDayOfYear(d) % (rule.everyNDays || 1) !== 0) continue;
+      if (existing.has(rule.choreName + '|' + d)) continue;
+      items.push({ date: d, child, choreName: rule.choreName, points: rule.points });
+    }
+  }
+  items.sort((a, b) => a.date.localeCompare(b.date));
+
+  // 子供ごとの集計と、ご褒美・チケットの見込み
+  const summary = [];
+  const byChild = new Map();
+  for (const it of items) {
+    const e = byChild.get(it.child.id) || { child: it.child, count: 0, pts: 0 };
+    e.count++; e.pts += it.points;
+    byChild.set(it.child.id, e);
+  }
+  const TICKET_OWNERS = ['かいせい', 'はるちか', 'いろは'];
+  for (const e of byChild.values()) {
+    const rows = await acFetchAll(() => client.from('chore_points').select('points')
+      .eq('child_id', e.child.id).eq('status', 'approved').order('created_at'));
+    const before = rows.reduce((s, r) => s + r.points, 0);
+    const after = before + e.pts;
+    e.before = before; e.after = after;
+    e.reward = acCumulativeAllowance(after) - acCumulativeAllowance(before);
+    e.tickets = TICKET_OWNERS.includes(e.child.name) ? (Math.floor(after / 400) - Math.floor(before / 400)) * 2 : 0;
+    summary.push(e);
+  }
+  return { items, summary, hour, to, skippedRules, children: children || [] };
+}
+
+function formatAutoChoreBackfillPlan(plan) {
+  const skipped = plan.skippedRules.length ? '\n対象外（過去の付与記録がないルール）: ' + plan.skippedRules.join(', ') : '';
+  if (!plan.items.length) return `補填対象はありません（〜${plan.to} はすべて付与済みです）` + skipped;
+  let out = `対象期間: 各ルールの最初の付与日 〜 ${plan.to}\n`;
+  plan.summary.forEach(e => {
+    out += `■ ${e.child.name}: ${e.count}件 +${e.pts}pt（${e.before}pt → ${e.after}pt）`
+      + ` / ご褒美 ${e.reward}円 / チケット ${e.tickets}枚\n`;
+  });
+  out += '\n明細:\n';
+  plan.items.forEach(it => { out += `${it.date} ${it.child.name} ${it.choreName} +${it.points}pt\n`; });
+  return out + skipped;
+}
+
+function showAutoChoreBackfillResult(text) {
+  const el = document.getElementById('acBfResult');
+  el.textContent = text;
+  el.style.display = 'block';
+}
+
+async function previewAutoChoreBackfill() {
+  try {
+    showAutoChoreBackfillResult('確認中...');
+    const plan = await planAutoChoreBackfill();
+    showAutoChoreBackfillResult('【確認のみ・未実行】\n' + formatAutoChoreBackfillPlan(plan));
+  } catch (e) {
+    showAutoChoreBackfillResult('エラー: ' + e.message);
+  }
+}
+
+async function runAutoChoreBackfill() {
+  const btn = document.getElementById('acBfRunBtn');
+  try {
+    showAutoChoreBackfillResult('確認中...');
+    const plan = await planAutoChoreBackfill();
+    if (!plan.items.length) { showAutoChoreBackfillResult(formatAutoChoreBackfillPlan(plan)); return; }
+    if (!confirm('以下の内容で補填を実行します。よろしいですか？\n\n' + formatAutoChoreBackfillPlan(plan).split('\n明細:')[0])) {
+      showAutoChoreBackfillResult('キャンセルしました');
+      return;
+    }
+    btn.disabled = true;
+    const hh = String(plan.hour).padStart(2, '0');
+    const rows = plan.items.map(it => ({
+      child_id: it.child.id, chore_name: it.choreName, points: it.points, status: 'approved',
+      created_at: new Date(`${it.date}T${hh}:00:00+09:00`).toISOString()
+    }));
+    // source='auto'（自動付与の識別）。列が未追加の環境ではsourceなしで再登録する
+    let { error } = await client.from('chore_points').insert(rows.map(r => ({ ...r, source: 'auto' })));
+    if (error) ({ error } = await client.from('chore_points').insert(rows));
+    if (error) throw new Error('ポイント登録に失敗: ' + error.message);
+
+    let log = `ポイントを ${rows.length} 件登録しました\n`;
+    for (const e of plan.summary) {
+      // 登録後の累計から差分を再計算（確認時から変動していても整合させる）
+      const all = await acFetchAll(() => client.from('chore_points').select('points')
+        .eq('child_id', e.child.id).eq('status', 'approved').order('created_at'));
+      const after = all.reduce((s, r) => s + r.points, 0);
+      const before = after - e.pts;
+      const reward = acCumulativeAllowance(after) - acCumulativeAllowance(before);
+      if (reward > 0) {
+        const repay = plan.children.find(c => c.name === e.child.name + 'が返すお金');
+        const deposits = [];
+        if (repay) {
+          const half = Math.floor(reward / 2);
+          deposits.push({ id: e.child.id, amount: reward - half, memo: 'ポイント表ご褒美（補填）' });
+          deposits.push({ id: repay.id, amount: half, memo: 'ポイント表ご褒美（' + e.child.name + '分・補填）' });
+        } else {
+          deposits.push({ id: e.child.id, amount: reward, memo: 'ポイント表ご褒美（補填）' });
+        }
+        for (const dp of deposits) {
+          const { data: cur } = await client.from('children').select('balance').eq('id', dp.id).maybeSingle();
+          await client.from('children').update({ balance: (cur ? cur.balance : 0) + dp.amount }).eq('id', dp.id);
+          await client.from('transactions').insert({ child_id: dp.id, type: 'add', amount: dp.amount, memo: dp.memo });
+        }
+        log += `${e.child.name}: ご褒美 ${reward}円 入金（${before}pt → ${after}pt）\n`;
+      } else {
+        log += `${e.child.name}: ご褒美なし（${before}pt → ${after}pt）\n`;
+      }
+      const t = await issuePageCompleteTickets(e.child.name, before, after);
+      if (t > 0) log += `${e.child.name}: チケット ${t}枚 発行\n`;
+    }
+    showAutoChoreBackfillResult('【補填完了】\n' + log);
+  } catch (e) {
+    showAutoChoreBackfillResult('エラー: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 // --- ポイント直接設定 ---
