@@ -36,6 +36,14 @@ h1 { margin-bottom: 24px; color: #333; }
 <h1>&#x1F4CB; リリースノート</h1>
 
 <div class="release">
+  <div><span class="ver">v2.58.0</span><span class="date">2026/12/09</span></div>
+  <ul>
+    <li><span class="tag tag-feat">feat</span> 個別ページに「🔍 自動ポイントの付与漏れ確認」追加（確認のみ、ポイントは追加されない）</li>
+    <li><span class="tag tag-fix">fix</span> 付与漏れ検出の開始日を「自動付与(source='auto')が最初に付与された日」に変更（自動付与の記録がないルールは最初の記録の日で代用）</li>
+    <li><span class="tag tag-infra">infra</span> 付与漏れ検出処理を js/common.js の findMissingAutoChorePoints に共通化（管理者ページの補填と共用）</li>
+  </ul>
+</div>
+<div class="release">
   <div><span class="ver">v2.57.0</span><span class="date">2026/12/09</span></div>
   <ul>
     <li><span class="tag tag-fix">fix</span> 自動ポイント付与: cron遅延・欠落で取りこぼした前日分を、次回実行時に自動で補填（日付ごとに付与済み判定、二重付与なし）</li>
