@@ -2,8 +2,7 @@ name: Auto Chore Points
 
 on:
   schedule:
-    # 毎時0分に実行し、スクリプト側で設定時刻(game_settings.auto_chore_config.hour)を判定して付与。
-    # 前日の取りこぼし分もスクリプトがキャッチアップするため、日中・深夜の実行も有効。
+    # 毎時0分に実行し、スクリプト側で設定時刻(game_settings.auto_chore_config.hour)を判定して付与
     - cron: '0 * * * *'
   workflow_dispatch: # 手動実行も可能（手動時は現在時刻に関係なく即実行したい場合は下記 FORCE を使用）
     inputs:
@@ -11,22 +10,6 @@ on:
         description: '設定時刻を無視して即時付与する'
         type: boolean
         default: false
-      backfill_from:
-        description: '過去分の補填開始日 JST (YYYY-MM-DD)。指定時は未付与分を補填し、ご褒美・チケットも差分で付与'
-        type: string
-        default: ''
-      backfill_to:
-        description: '補填終了日 JST (YYYY-MM-DD)。省略時は前日まで'
-        type: string
-        default: ''
-      backfill_child:
-        description: '補填対象の子供名（省略時は全員）'
-        type: string
-        default: ''
-      backfill_chore:
-        description: '補填対象のお手伝い名（省略時は全ルール）'
-        type: string
-        default: ''
 
 jobs:
   auto-points:
@@ -44,8 +27,4 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           FORCE_RUN: ${{ inputs.force }}
-          BACKFILL_FROM: ${{ inputs.backfill_from }}
-          BACKFILL_TO: ${{ inputs.backfill_to }}
-          BACKFILL_CHILD: ${{ inputs.backfill_child }}
-          BACKFILL_CHORE: ${{ inputs.backfill_chore }}
         run: node scripts/auto-chore-points.js
