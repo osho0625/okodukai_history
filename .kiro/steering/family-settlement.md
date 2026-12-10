@@ -51,6 +51,7 @@ fileMatchPattern: "*settlement*"
 
 ### temporary_expenses（一時的な立替金）
 - id, title, payer, amount, beneficiaries (TEXT[], default ['めぐみ','涼介']), expense_date (DATE, NOT NULL), year_month, note, settled, expense_type, created_at
+- payment_method: 支払方法（TEXT, NULL可。楽天カード・現金など自由入力、入力欄には候補をdatalistで表示）。`sql/alter_temporary_expenses_payment_method.sql` で追加
 - expense_date: 立替日（YYYY-MM-DD）。入力は日付単位で行い、year_monthは日付から自動導出（先頭7文字）
 - year_month: 精算対象月（expense_dateと整合。既存データはexpense_dateを各月の月末日で補完）
 - beneficiaries: 受益者（誰の分を立て替えたか）。両方=折半、片方のみ=全額その人が返す
