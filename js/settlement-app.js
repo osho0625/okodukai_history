@@ -122,7 +122,7 @@ async function loadDashboard() {
 
     const { data: tempExpenses, error: teErr } = await client
       .from('temporary_expenses')
-      .select('id, title, payer, amount, beneficiaries, note, settled, expense_type, expense_date')
+      .select('id, title, payer, amount, beneficiaries, note, settled, expense_type, expense_date, payment_method')
       .eq('year_month', yearMonth)
       .eq('settled', false);
     if (teErr) throw teErr;
@@ -594,7 +594,7 @@ async function loadMonthlySettlement(yearMonth) {
     // 3. Get temporary expenses for this month
     const { data: tempExpenses, error: teErr } = await client
       .from('temporary_expenses')
-      .select('id, title, payer, amount, beneficiaries, note, settled, expense_type, expense_date')
+      .select('id, title, payer, amount, beneficiaries, note, settled, expense_type, expense_date, payment_method')
       .eq('year_month', yearMonth)
       .order('created_at', { ascending: true });
     if (teErr) throw teErr;
@@ -1069,7 +1069,7 @@ function renderTemporaryExpensesList(tempExpenses, isMonthSettled) {
     html += `<div>`;
     const dateStr = t.expense_date ? formatDate(t.expense_date) : '';
     html += `<div style="font-weight:600;">${escapeHtml(t.title)} ${settledBadge}</div>`;
-    html += `<div style="color:#666;font-size:0.9em;">${dateStr ? dateStr + ' / ' : ''}${escapeHtml(t.payer)}が${t.beneficiaries && t.beneficiaries.length === 1 ? escapeHtml(t.beneficiaries[0]) + 'の分' : 'みんなの分'}を立替 / ${formatAmount(t.amount)}${t.note ? ' / ' + escapeHtml(t.note) : ''}</div>`;
+    html += `<div style="color:#666;font-size:0.9em;">${dateStr ? dateStr + ' / ' : ''}${escapeHtml(t.payer)}が${t.beneficiaries && t.beneficiaries.length === 1 ? escapeHtml(t.beneficiaries[0]) + 'の分' : 'みんなの分'}を立替 / ${t.payment_method ? escapeHtml(t.payment_method) + ' / ' : ''}${formatAmount(t.amount)}${t.note ? ' / ' + escapeHtml(t.note) : ''}</div>`;
     html += `</div>`;
     if (!t.settled) {
       html += `<div style="display:flex;gap:6px;">`;
@@ -1148,6 +1148,16 @@ async function showTemporaryExpenseModal(id, yearMonth) {
           <button type="button" class="beneficiary-btn" data-value="涼介" style="flex:1;padding:10px;border:2px solid ${ryosukeBenef ? '#43a047' : '#ddd'};border-radius:8px;background:${ryosukeBenef ? '#e8f5e9' : '#fff'};font-size:1em;font-weight:600;cursor:pointer;">涼介</button>
         </div>
       </div>
+      <label style="display:block;margin-bottom:12px;">
+        <span style="font-weight:600;">支払方法（任意）</span>
+        <input id="temp-payment-method" type="text" list="temp-payment-method-list" maxlength="30" placeholder="例: 楽天カード、現金" value="${existing && existing.payment_method ? escapeHtml(existing.payment_method) : ''}" style="display:block;width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-top:4px;font-size:1em;">
+        <datalist id="temp-payment-method-list">
+          <option value="現金"></option>
+          <option value="楽天カード"></option>
+          <option value="PayPayカード"></option>
+          <option value="PayPay"></option>
+        </datalist>
+      </label>
       <label style="display:block;margin-bottom:12px;">
         <span style="font-weight:600;">金額（円）</span>
         <input id="temp-amount" type="number" min="1" value="${existing ? existing.amount : ''}" style="display:block;width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-top:4px;font-size:1em;">
@@ -1229,6 +1239,7 @@ async function saveTemporaryExpense(id) {
   // year_month は日付から導出（不正な日付なら空文字→バリデーションで弾く）
   const yearMonth = yearMonthFromDate(expenseDate);
   const note = document.getElementById('temp-note').value || null;
+  const paymentMethod = document.getElementById('temp-payment-method').value.trim() || null;
   const expenseType = document.getElementById('temp-expense-type').value || 'expense';
 
   // 受益者ボタンから選択状態を読み取る
@@ -1251,7 +1262,7 @@ async function saveTemporaryExpense(id) {
     if (id) {
       const { error } = await client
         .from('temporary_expenses')
-        .update({ title: title.trim(), payer: payer.trim(), amount, expense_date: expenseDate, year_month: yearMonth, beneficiaries, note, expense_type: expenseType })
+        .update({ title: title.trim(), payer: payer.trim(), amount, expense_date: expenseDate, year_month: yearMonth, beneficiaries, note, payment_method: paymentMethod, expense_type: expenseType })
         .eq('id', id);
       if (error) throw error;
       showToast(expenseType === 'subsidy' ? '補助金を更新しました' : '立替金を更新しました');
@@ -1259,7 +1270,7 @@ async function saveTemporaryExpense(id) {
     } else {
       const { error } = await client
         .from('temporary_expenses')
-        .insert({ title: title.trim(), payer: payer.trim(), amount, expense_date: expenseDate, year_month: yearMonth, beneficiaries, note, expense_type: expenseType });
+        .insert({ title: title.trim(), payer: payer.trim(), amount, expense_date: expenseDate, year_month: yearMonth, beneficiaries, note, payment_method: paymentMethod, expense_type: expenseType });
       if (error) throw error;
       showToast(expenseType === 'subsidy' ? '補助金を追加しました' : '立替金を追加しました');
       logSettlementAction('temp_add', 'temporary_expense', `${title.trim()} (${payer}) ${amount.toLocaleString()}円 追加`, yearMonth);
