@@ -1,0 +1,6 @@
+[{"id":"a5d4f9e5-086f-4f83-b15a-07f903d818c6","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","type":"points","data":{"chores": ["洗濯機回し", "洗濯物干し", "洗濯機回し"], "addedPoints": 10},"created_at":"2026-06-10T02:19:53.301078+00:00"}, 
+ {"id":"840dfb19-7104-4cac-aa9c-aaf08364a47a","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","type":"deposit","data":{"newBalance": 80, "oldBalance": 40, "totalAmount": 93},"created_at":"2026-06-10T03:03:20.573123+00:00"}, 
+ {"id":"99b81d41-d93a-4805-8688-79af18fd8488","child_id":"012ad76b-7dfb-4a32-9e39-8cdf7c50972d","type":"deposit","data":{"newBalance": 618, "oldBalance": 598, "totalAmount": 20},"created_at":"2026-12-20T03:09:11.613392+00:00"}, 
+ {"id":"3018ea8e-5edc-4570-b5b3-3dac70c652bc","child_id":"012ad76b-7dfb-4a32-9e39-8cdf7c50972d","type":"points","data":{"chores": ["テスト満点", "その他"], "addedPoints": 8},"created_at":"2026-12-20T03:09:02.758957+00:00"}, 
+ {"id":"2167b383-2ff2-4d65-85f9-f6e36454e444","child_id":"e7c3efd0-5c01-4276-840c-3d506a7d16ec","type":"points","data":{"chores": ["ゴミ捨て"], "addedPoints": 3},"created_at":"2026-12-20T09:34:39.983162+00:00"}, 
+ {"id":"220ce3aa-b6b1-4d82-adfa-3ce4679291b9","child_id":"75268156-44ff-4dbb-b6bc-b483652f7e5a","type":"points","data":{"chores": ["ゴミ捨て"], "addedPoints": 3},"created_at":"2026-12-20T09:34:49.069521+00:00"}]
