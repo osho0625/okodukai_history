@@ -428,4 +428,6 @@
  {"id":"4efee425-a914-4c42-9117-2471a9783970","child_id":"e7c3efd0-5c01-4276-840c-3d506a7d16ec","type":"use","amount":110,"memo":"おやつ","created_at":"2026-12-27T04:32:52.627558"}, 
  {"id":"089f54ed-f7a7-4f33-9d54-9db0b9e09680","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","type":"add","amount":40,"memo":"ポイント表ご褒美","created_at":"2026-12-28T18:42:20.103939"}, 
  {"id":"1edb5f62-377d-4f55-ab70-0cce01d33454","child_id":"c5d1a954-34aa-45f0-8194-d06a9e4e2175","type":"add","amount":200,"memo":"ポイント表ご褒美","created_at":"2026-12-28T18:42:22.823136"}, 
- {"id":"5b77cd0c-c420-4a7f-a4c4-4012deb3ffbb","child_id":"75268156-44ff-4dbb-b6bc-b483652f7e5a","type":"add","amount":200,"memo":"ポイント表ご褒美","created_at":"2026-12-28T21:17:22.338956"}]
+ {"id":"5b77cd0c-c420-4a7f-a4c4-4012deb3ffbb","child_id":"75268156-44ff-4dbb-b6bc-b483652f7e5a","type":"add","amount":200,"memo":"ポイント表ご褒美","created_at":"2026-12-28T21:17:22.338956"}, 
+ {"id":"426179d8-323f-4060-b9a5-d81f2c8c5f48","child_id":"012ad76b-7dfb-4a32-9e39-8cdf7c50972d","type":"use","amount":100,"memo":"おもちゃ","created_at":"2026-12-29T01:57:34.797883"}, 
+ {"id":"afd475e2-5dfc-40d1-bc85-02906992b7cf","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","type":"add","amount":40,"memo":"ポイント表ご褒美","created_at":"2026-12-29T10:32:50.913762"}]

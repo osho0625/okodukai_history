@@ -702,6 +702,9 @@
  {"id":"c5ca94ba-ecfb-4714-ba7a-0d291a48a251","child_id":"c5d1a954-34aa-45f0-8194-d06a9e4e2175","chore_name":"料理","points":10,"created_at":"2026-12-27T08:23:27.785005+00:00","status":"approved","source":"auto"}, 
  {"id":"c5cb4766-1089-49a8-89fb-adaddc482610","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","chore_name":"洗濯機","points":9,"created_at":"2026-12-28T08:00:00+00:00","status":"approved","source":"auto"}, 
  {"id":"7730cca9-a97e-4651-a669-90b9ced182fa","child_id":"c5d1a954-34aa-45f0-8194-d06a9e4e2175","chore_name":"料理","points":10,"created_at":"2026-12-28T08:00:00+00:00","status":"approved","source":"auto"}, 
+ {"id":"071e7205-68a0-4286-9ad7-bd0681d99fd8","child_id":"012ad76b-7dfb-4a32-9e39-8cdf7c50972d","chore_name":"タオル畳み","points":3,"created_at":"2026-12-29T02:06:07.347192+00:00","status":"approved","source":null}, 
+ {"id":"7b12dd5c-5e10-498b-abe7-afb2839867de","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","chore_name":"洗濯機","points":9,"created_at":"2026-12-29T10:32:48.051958+00:00","status":"approved","source":"auto"}, 
+ {"id":"0b1a9686-9547-454c-a6d8-6bf286d6ab27","child_id":"e7c3efd0-5c01-4276-840c-3d506a7d16ec","chore_name":"米洗い","points":2,"created_at":"2026-12-29T10:32:49.74328+00:00","status":"approved","source":"auto"}, 
  {"id":"558673a8-780d-45b5-95cb-3aa698637853","child_id":"e7c3efd0-5c01-4276-840c-3d506a7d16ec","chore_name":"米洗い","points":1,"created_at":"2026-10-17T11:27:48.94846+00:00","status":"approved","source":null}, 
  {"id":"a0c463bb-d7a8-499f-a29b-a8ce93a2f106","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","chore_name":"食洗器回し","points":3,"created_at":"2026-10-18T08:39:51.766784+00:00","status":"approved","source":null}, 
  {"id":"43706d2a-4853-4dac-ae3e-301d955748c5","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","chore_name":"洗濯機","points":9,"created_at":"2026-10-18T08:39:52.809168+00:00","status":"approved","source":null}, 
@@ -994,7 +997,4 @@
  {"id":"b5bb0e43-93ba-4374-8d67-9ab089b41391","child_id":"c5d1a954-34aa-45f0-8194-d06a9e4e2175","chore_name":"料理","points":10,"created_at":"2026-06-07T08:00:00+00:00","status":"approved","source":"auto"}, 
  {"id":"fa1bc937-b2c0-42ac-bae9-c623521800d8","child_id":"c5d1a954-34aa-45f0-8194-d06a9e4e2175","chore_name":"料理","points":10,"created_at":"2026-06-08T08:00:00+00:00","status":"approved","source":"auto"}, 
  {"id":"33fa8ff7-3e65-4ce6-b0f6-cae370f9d161","child_id":"c5d1a954-34aa-45f0-8194-d06a9e4e2175","chore_name":"料理","points":10,"created_at":"2026-06-09T08:00:00+00:00","status":"approved","source":"auto"}, 
- {"id":"7ead028c-eddf-4378-8b78-2e43be9bb38e","child_id":"c5d1a954-34aa-45f0-8194-d06a9e4e2175","chore_name":"料理","points":10,"created_at":"2026-06-10T08:00:00+00:00","status":"approved","source":"auto"}, 
- {"id":"17dcfdce-0851-4ab7-a8ec-4334737cd29e","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","chore_name":"洗濯機","points":9,"created_at":"2026-06-12T08:00:00+00:00","status":"approved","source":"auto"}, 
- {"id":"0f1f31f1-e69f-4be4-9e13-77ff3eff7ce8","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","chore_name":"洗濯機","points":9,"created_at":"2026-06-14T08:00:00+00:00","status":"approved","source":"auto"}, 
- {"id":"f550c8b2-55cc-4790-b370-35b0d830fd57","child_id":"6ff3a8f1-e3eb-4168-a4c0-b97b5e0b573c","chore_name":"洗濯機","points":9,"created_at":"2026-06-16T08:00:00+00:00","status":"approved","source":"auto"}]
+ {"id":"7ead028c-eddf-4378-8b78-2e43be9bb38e","child_id":"c5d1a954-34aa-45f0-8194-d06a9e4e2175","chore_name":"料理","points":10,"created_at":"2026-06-10T08:00:00+00:00","status":"approved","source":"auto"}]
